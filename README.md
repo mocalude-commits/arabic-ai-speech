@@ -14,12 +14,30 @@ What that sounds like in practice: the wrong word form on exactly the words that
 
 ## Hear it
 
-Same sentence, same voice (`ar-EG-ShakirNeural`, rate `-10%`), one file without diacritics and one with:
+Same sentence, same voice (`ar-EG-SalmaNeural`, rate `-10%`), one file without diacritics and one with:
 
-- [`examples/before.mp3`](examples/before.mp3): `رفع علم البلد عاليا`
-- [`examples/after.mp3`](examples/after.mp3): `رَفَعَ عَلَمَ الْبَلَدِ عَالِيًا`
+- [`examples/before.mp3`](examples/before.mp3): `الذكاء الاصطناعي تعلم من الأمثلة.`
+- [`examples/after.mp3`](examples/after.mp3): `الذَّكَاءُ الاصْطِنَاعِيُّ تَعَلَّمَ مِنَ الأَمْثِلَةِ.`
 
-The second says *raised the country's flag*. In the first, the engine has to guess whether `علم` is a flag or knowledge, and it is one syllable away from the wrong sentence.
+In the first file the word `تعلم` is swallowed and the voice says `علم`. In the second it says `تَعَلَّمَ`.
+
+## Verify it yourself
+
+Do not take the audio on trust. Transcribe both files and read what the machine heard:
+
+```bash
+python3 -m pip install faster-whisper
+python3 scripts/transcribe.py examples/before.mp3 examples/after.mp3
+```
+
+```
+examples/before.mp3 :: الذكاء الاستناعية علم من الأمثلة
+examples/after.mp3 :: الذكاء الاستناعي تعلم من الأمثلة
+```
+
+`تعلم` is gone from the first and whole in the second. The full evidence, with the model, the settings and the runs at three beam sizes, is in [`examples/transcripts.md`](examples/transcripts.md).
+
+Two things to know before you rely on this check: the transcript carries no diacritics, so it cannot show a wrong vowel, only a word that vanished or merged; and this model confuses ص and س in both files, so read it for missing words, not for spelling.
 
 ### Before and after
 
@@ -101,8 +119,9 @@ Respelling changes the letters, so update the original file in the same edit or 
 | [`SKILL.md`](SKILL.md) | The full guide: the whole pipeline in detail, the commands, the failure modes and what was actually verified. |
 | [`scripts/check_diacritics.py`](scripts/check_diacritics.py) | Letter-level comparison of original and diacritized text. Exit code 1 on any change. |
 | [`scripts/build_vo.sh`](scripts/build_vo.sh) | Per-line synthesis, retries, pauses, one final mp3. |
+| [`scripts/transcribe.py`](scripts/transcribe.py) | Transcribe audio with faster-whisper, to check what was actually said. |
 | [`danger-words.txt`](danger-words.txt) | Words with more than one reading. |
-| [`examples/`](examples/) | One sentence before and after diacritization, as text and as audio. |
+| [`examples/`](examples/) | One sentence before and after diacritization, as text and as audio, plus [`transcripts.md`](examples/transcripts.md), what the two files were heard as. |
 
 ## License
 

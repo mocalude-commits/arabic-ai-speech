@@ -127,9 +127,20 @@ Rate and pauses:
 - **450-600 ms between sentences.** Enough to hear a full stop, short enough not to drag.
 - A pause inside a sentence: split it into two lines. A comma does not reliably add one.
 
-## 5. Listen
+## 5. Listen, then transcribe
 
 Play the whole track once with the text in front of you. You are listening for three things the script cannot see: a wrong vowel, a word that came out as a different word, and a word that vanished. Note the timestamp and fix that line only; re-render from the sentence files, not by cutting the mp3.
+
+The vanished word has a written check too:
+
+```bash
+python3 -m pip install faster-whisper
+python3 scripts/transcribe.py vo.mp3
+```
+
+It prints what a speech model heard. A word in the script that is missing from the transcript is the swallowed-word failure; fix it in the text (respell it or split the sentence) and render that line again. `examples/transcripts.md` records exactly this for one sentence, unvocalized and diacritized.
+
+Read it for missing words, not for spelling. The transcript has no harakat, so `تَطْلُب` and `تَطَلُّبٍ` come back identically, and a small model mishears some consonants in both directions.
 
 ## Failure modes seen
 
@@ -161,6 +172,7 @@ Verified by running it (edge-tts 7.4.2, Linux, Python 3, 2026-12-14):
 - The same sentence unvocalized and diacritized produces different audio, and both render.
 - `build_vo.sh` produced a 13.38 s track from three sentences with 500 ms pauses.
 - `check_diacritics.py` passes correctly diacritized lines and fails «الأصطناعي» against «الاصطناعي» at the hamza.
+- faster-whisper (`small`, int8, CPU, language `ar`) hears «الذكاء الاستناعية علم من الأمثلة» from the unvocalized example and «الذكاء الاستناعي تعلم من الأمثلة» from the diacritized one, at beam 1, 2 and 5: `تعلم` is swallowed in the first and whole in the second. `base` was too weak to compare and `medium` did not fit in 2 GB.
 
 Not re-tested for this guide, taken from the run that produced the material:
 
@@ -174,4 +186,5 @@ Not re-tested for this guide, taken from the run that produced the material:
 - `scripts/check_diacritics.py`: letter-level comparison, exit 1 on any change
 - `scripts/build_vo.sh`: per-line synthesis, retries, pauses, final mp3
 - `danger-words.txt`: words with more than one reading
-- `examples/`: one sentence before and after diacritization, text and audio
+- `scripts/transcribe.py`: transcribe audio with faster-whisper, to see what was actually said
+- `examples/`: one sentence before and after diacritization, text and audio, and `transcripts.md`, what the two files were heard as
