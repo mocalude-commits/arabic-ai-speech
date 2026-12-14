@@ -1,0 +1,22 @@
+# Arabic words that have more than one reading, so edge-tts can pick the wrong one.
+# Every one of them must be diacritized in the script before synthesis.
+# One word per line; lines starting with # are comments.
+علم
+تعلم
+كتب
+قال
+عين
+حرف
+جمل
+قلب
+سكن
+نزل
+أمن
+حسب
+شهد
+درس
+بدأ
+بنى
+وعد
+رسم
+عمل
